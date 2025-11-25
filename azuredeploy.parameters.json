@@ -1,0 +1,33 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "appName": {
+      "value": "podinfo-webapp-28525"
+    },
+    "location": {
+      "value": "eastus"
+    },
+    "appServicePlanSku": {
+      "value": "P1V2"
+    },
+    "appServicePlanCapacity": {
+      "value": 2
+    },
+    "cosmosDbAccountName": {
+      "value": "podinfo-cosmosdb-28525"
+    },
+    "cosmosDbDatabaseName": {
+      "value": "appdb"
+    },
+    "cosmosDbContainerName": {
+      "value": "items"
+    },
+    "containerImage": {
+      "value": "stefanprodan/podinfo:latest"
+    },
+    "containerPort": {
+      "value": 9898
+    }
+  }
+}
