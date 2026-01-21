@@ -1,0 +1,7 @@
+environment:
+  - shared/azure-dev
+config:
+  arm-podinfo-webapp:appName: podinfo-webapp-28525
+  arm-podinfo-webapp:cosmosDbAccountName: podinfo-cosmosdb-28525
+  arm-podinfo-webapp:resourceGroupName: podinfo-webapp-rg
+  arm-podinfo-webapp:subscriptionId: 32b9cb2e-69be-4040-80a6-02cd6b2cc5ec
