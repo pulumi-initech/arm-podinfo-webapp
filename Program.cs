@@ -74,6 +74,7 @@ return await Deployment.RunAsync(() =>
     }, new CustomResourceOptions
     {
         ImportId = $"/subscriptions/32b9cb2e-69be-4040-80a6-02cd6b2cc5ec/resourceGroups/{resourceGroupName}/providers/Microsoft.DocumentDB/databaseAccounts/{cosmosDbAccountName}",
+        // Only ignore truly computed properties that Azure manages
         IgnoreChanges = { "analyticalStorageConfiguration", "backupPolicy", "defaultIdentity", "identity" }
     });
 
@@ -152,6 +153,7 @@ return await Deployment.RunAsync(() =>
     }, new CustomResourceOptions
     {
         ImportId = $"/subscriptions/32b9cb2e-69be-4040-80a6-02cd6b2cc5ec/resourceGroups/{resourceGroupName}/providers/Microsoft.Insights/components/{applicationInsightsName}",
+        // workspaceResourceId is auto-created by Azure, flowType/requestSource are computed
         IgnoreChanges = { "flowType", "requestSource", "workspaceResourceId" }
     });
 
@@ -170,11 +172,16 @@ return await Deployment.RunAsync(() =>
             Size = "P1v2",
             Family = "Pv2",
             Capacity = appServicePlanCapacity
-        }
+        },
+        // Azure defaults
+        ElasticScaleEnabled = false,
+        IsSpot = false,
+        MaximumElasticWorkerCount = 2,
+        TargetWorkerCount = 0,
+        TargetWorkerSizeId = 0
     }, new CustomResourceOptions
     {
-        ImportId = $"/subscriptions/32b9cb2e-69be-4040-80a6-02cd6b2cc5ec/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/serverFarms/{appServicePlanName}",
-        IgnoreChanges = { "elasticScaleEnabled", "isSpot", "maximumElasticWorkerCount", "targetWorkerCount", "targetWorkerSizeId" }
+        ImportId = $"/subscriptions/32b9cb2e-69be-4040-80a6-02cd6b2cc5ec/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/serverFarms/{appServicePlanName}"
     });
 
     // Get Cosmos DB keys for app settings
@@ -184,7 +191,7 @@ return await Deployment.RunAsync(() =>
         ResourceGroupName = resourceGroupName
     });
 
-    // Web App - use WebAppApplicationSettings separately to avoid replacement
+    // Web App with all Azure defaults explicitly set
     var webApp = new WebApp("webApp", new WebAppArgs
     {
         Name = appName,
@@ -202,6 +209,27 @@ return await Deployment.RunAsync(() =>
         RedundancyMode = RedundancyMode.None,
         StorageAccountRequired = false,
         KeyVaultReferenceIdentity = "SystemAssigned",
+        // Azure defaults
+        ContainerSize = 0,
+        DailyMemoryTimeQuota = 0,
+        HostNameSslStates = new[]
+        {
+            new HostNameSslStateArgs
+            {
+                Name = $"{appName}.azurewebsites.net",
+                SslState = SslState.Disabled,
+                HostType = HostType.Standard
+            },
+            new HostNameSslStateArgs
+            {
+                Name = $"{appName}.scm.azurewebsites.net",
+                SslState = SslState.Disabled,
+                HostType = HostType.Repository
+            }
+        },
+        VnetContentShareEnabled = false,
+        VnetImagePullEnabled = false,
+        VnetRouteAllEnabled = false,
         SiteConfig = new SiteConfigArgs
         {
             LinuxFxVersion = $"DOCKER|{containerImage}",
@@ -235,51 +263,86 @@ return await Deployment.RunAsync(() =>
                     MinProcessExecutionTime = "00:00:00"
                 }
             },
+            // Azure defaults for siteConfig
             AcrUseManagedIdentityCreds = false,
             AppCommandLine = "",
+            DefaultDocuments = new[]
+            {
+                "Default.htm",
+                "Default.html",
+                "Default.asp",
+                "index.htm",
+                "index.html",
+                "iisstart.htm",
+                "default.aspx",
+                "index.php",
+                "hostingstart.html"
+            },
             DetailedErrorLoggingEnabled = false,
+            ElasticWebAppScaleLimit = 0,
+            FunctionsRuntimeScaleMonitoringEnabled = false,
             HttpLoggingEnabled = false,
+            IpSecurityRestrictions = new[]
+            {
+                new IpSecurityRestrictionArgs
+                {
+                    Action = "Allow",
+                    Description = "Allow all access",
+                    IpAddress = "Any",
+                    Name = "Allow all",
+                    Priority = 2147483647
+                }
+            },
             LoadBalancing = SiteLoadBalancing.LeastRequests,
             LogsDirectorySizeLimit = 35,
             ManagedPipelineMode = ManagedPipelineMode.Integrated,
+            MinimumElasticInstanceCount = 0,
             NetFrameworkVersion = "v4.0",
+            NodeVersion = "",
             NumberOfWorkers = 1,
+            PhpVersion = "",
+            PowerShellVersion = "",
             PreWarmedInstanceCount = 0,
+            PythonVersion = "",
             RemoteDebuggingEnabled = false,
             RequestTracingEnabled = false,
+            ScmIpSecurityRestrictions = new[]
+            {
+                new IpSecurityRestrictionArgs
+                {
+                    Action = "Allow",
+                    Description = "Allow all access",
+                    IpAddress = "Any",
+                    Name = "Allow all",
+                    Priority = 2147483647
+                }
+            },
             ScmIpSecurityRestrictionsUseMain = false,
             ScmMinTlsVersion = SupportedTlsVersions.SupportedTlsVersions_1_2,
             ScmType = ScmType.None,
             Use32BitWorkerProcess = true,
+            VirtualApplications = new[]
+            {
+                new VirtualApplicationArgs
+                {
+                    PhysicalPath = "site\\wwwroot",
+                    PreloadEnabled = true,
+                    VirtualPath = "/"
+                }
+            },
+            VnetName = "",
+            VnetPrivatePortsCount = 0,
             VnetRouteAllEnabled = false,
             WebSocketsEnabled = false
         }
     }, new CustomResourceOptions
     {
         ImportId = $"/subscriptions/32b9cb2e-69be-4040-80a6-02cd6b2cc5ec/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/sites/{appName}",
+        // Only ignore truly computed properties
         IgnoreChanges = { 
-            "containerSize", 
-            "customDomainVerificationId", 
-            "dailyMemoryTimeQuota", 
-            "hostNameSslStates",
-            "serverFarmId", // Azure returns lowercase 'serverfarms' vs Pulumi's 'serverFarms'
-            "siteConfig.defaultDocuments",
-            "siteConfig.ipSecurityRestrictions",
-            "siteConfig.scmIpSecurityRestrictions",
-            "siteConfig.virtualApplications",
-            "siteConfig.publishingUsername",
-            "siteConfig.elasticWebAppScaleLimit",
-            "siteConfig.functionsRuntimeScaleMonitoringEnabled",
-            "siteConfig.minimumElasticInstanceCount",
-            "siteConfig.nodeVersion",
-            "siteConfig.phpVersion",
-            "siteConfig.powerShellVersion",
-            "siteConfig.pythonVersion",
-            "siteConfig.vnetName",
-            "siteConfig.vnetPrivatePortsCount",
-            "vnetContentShareEnabled",
-            "vnetImagePullEnabled",
-            "vnetRouteAllEnabled"
+            "customDomainVerificationId",  // Generated by Azure
+            "siteConfig.publishingUsername", // Generated by Azure
+            "serverFarmId" // Case difference in Azure Resource ID path (serverfarms vs serverFarms)
         }
     });
 
