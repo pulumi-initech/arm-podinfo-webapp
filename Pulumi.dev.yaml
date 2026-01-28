@@ -1,0 +1,13 @@
+environment:
+  - shared/azure-dev
+config:
+  arm-podinfo-webapp:appName: podinfo-webapp-28525
+  arm-podinfo-webapp:location: eastus
+  arm-podinfo-webapp:appServicePlanSku: P1V2
+  arm-podinfo-webapp:appServicePlanCapacity: "2"
+  arm-podinfo-webapp:cosmosDbAccountName: podinfo-cosmosdb-28525
+  arm-podinfo-webapp:cosmosDbDatabaseName: appdb
+  arm-podinfo-webapp:cosmosDbContainerName: items
+  arm-podinfo-webapp:containerImage: stefanprodan/podinfo:latest
+  arm-podinfo-webapp:containerPort: "9898"
+  arm-podinfo-webapp:resourceGroupName: podinfo-webapp-rg
