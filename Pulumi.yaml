@@ -1,0 +1,7 @@
+name: arm-podinfo-webapp
+description: Pulumi C# migration of ARM template for podinfo web app with Cosmos DB
+runtime: dotnet
+config:
+  pulumi:tags:
+    value:
+      pulumi:template: csharp
